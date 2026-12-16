@@ -348,7 +348,7 @@ function pintar() {
   var NOMBRE_CTA = { nav: 'Menú (Consultar)', hero: 'Botón principal', preguntas: 'Después de las preguntas', dia: 'Un día en el jardín', familias: 'Después de los comentarios', final: 'Cierre', barra: 'Barra fija (celular)', flotante: 'Botón flotante (compu)', manual: 'Cargado a mano' };
   $('#desgloses').innerHTML =
     caja('Por edad', contar(validos, function (l) { return l.edad_nino; })) +
-    caja('Por zona', contar(validos, function (l) { return l.zona; })) +
+    caja('Por barrio', contar(validos, function (l) { return l.barrio || l.zona; })) +
     caja('Por horas que necesitan', contar(validos, function (l) { return l.horario_necesario; })) +
     caja('Por anuncio', contar(anuncio, function (l) { return l.utm_ad || l.utm_campaign || l.utm_source; })) +
     caja('Por botón de la landing', contar(validos.filter(function (l) { return l.fuente === 'landing'; }), function (l) { return NOMBRE_CTA[l.cta] || l.cta; })) +
@@ -379,7 +379,7 @@ function tarjeta(l) {
     var mal = String(l.eventos[ev]).indexOf('error') === 0;
     estadoEv = '<p class="ev' + (mal ? ' mal' : '') + '">' + (mal ? '⚠ ' + esc(ev) + ' no llegó a Meta' : '✓ ' + esc(ev) + ' enviado a Meta') + '</p>';
   }
-  var detalle = [l.edad_nino, l.zona].filter(Boolean).join(' · ');
+  var detalle = [l.edad_nino, l.barrio || l.zona].filter(Boolean).join(' · ');
   var detalle2 = [l.horario_necesario, l.inicio].filter(Boolean).join(' · ');
   return '<div class="card"><p class="n"><span>' + esc(l.nombre) + '</span><span class="tag ' + o + '">' + esc(etiquetas[o]) + '</span></p>' +
     (detalle ? '<p class="d">' + esc(detalle) + '</p>' : '') + (detalle2 ? '<p class="d">' + esc(detalle2) + '</p>' : '') +

@@ -6,7 +6,7 @@ import { send, cors, readBody, ipDe, texto } from '../lib/http.js';
 import { guardarLead } from '../lib/db.js';
 import { enviarEvento } from '../lib/meta.js';
 
-const CAMPOS = ['nombre', 'telefono', 'edad_nino', 'segmento', 'zona', 'horario_necesario', 'inicio', 'consulta',
+const CAMPOS = ['nombre', 'telefono', 'edad_nino', 'segmento', 'zona', 'barrio','horario_necesario', 'inicio', 'consulta',
   'motivo', 'cta', 'utm_source', 'utm_campaign', 'utm_adset', 'utm_ad', 'fbp', 'fbc'];
 const MOTIVOS = ['calificado', 'edad fuera de rango', 'otra zona', 'horario fuera de rango', 'solo averiguando'];
 
