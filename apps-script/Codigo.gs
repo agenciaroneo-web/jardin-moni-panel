@@ -14,7 +14,8 @@ var HOJA_FAMILIAS = 'Familias';
 var HOJA_EMBUDO = 'Embudo';
 var COLUMNAS = ['id', 'creado', 'nombre', 'telefono', 'edad_nino', 'segmento', 'zona', 'barrio', 'horario_necesario', 'inicio',
   'consulta', 'motivo', 'status', 'valor', 'fuente', 'origen_manual', 'cta', 'utm_source', 'utm_campaign', 'utm_adset', 'utm_ad',
-  'fbp', 'fbc', 'event_id', 'url', 'ua', 'historial', 'eventos', 'actualizado'];
+  'fbp', 'fbc', 'event_id', 'url', 'ua', 'historial', 'eventos', 'actualizado',
+  'fecha_nacimiento', 'edad_exacta']; /* columnas nuevas SIEMPRE al final, para no correr las filas ya guardadas */
 var PASOS_EMBUDO = ['visita', 'cal_visto', 'cal_iniciado', 'cal_completo', 'whatsapp'];
 var MOTIVOS = ['calificado', 'edad fuera de rango', 'otra zona', 'horario fuera de rango', 'solo averiguando'];
 var ESTADOS = ['nuevo', 'contactado', 'info_enviada', 'visita', 'inscripto', 'descartado'];
@@ -64,6 +65,8 @@ function hoja(nombre, encabezados) {
     h = ss.insertSheet(nombre);
     h.getRange(1, 1, 1, encabezados.length).setValues([encabezados]).setFontWeight('bold');
     h.setFrozenRows(1);
+  } else if (h.getLastColumn() < encabezados.length) {
+    h.getRange(1, 1, 1, encabezados.length).setValues([encabezados]).setFontWeight('bold'); // suma columnas nuevas
   }
   return h;
 }
@@ -74,6 +77,7 @@ function aFila(l) {
   return COLUMNAS.map(function (c) {
     var v = l[c];
     if (c === 'historial' || c === 'eventos') return JSON.stringify(v || (c === 'historial' ? [] : {}));
+    if (c === 'fecha_nacimiento' && v) return "'" + v; // como texto: que la planilla no la convierta en fecha con zona horaria
     return v == null ? '' : v;
   });
 }
@@ -81,7 +85,7 @@ function deFila(f) {
   var l = {};
   COLUMNAS.forEach(function (c, i) {
     var v = f[i];
-    if (v instanceof Date) v = v.toISOString();
+    if (v instanceof Date) v = c === 'fecha_nacimiento' ? Utilities.formatDate(v, ZONA, 'yyyy-MM-dd') : v.toISOString();
     if (c === 'historial' || c === 'eventos') { try { v = JSON.parse(v || (c === 'historial' ? '[]' : '{}')); } catch (e) { v = c === 'historial' ? [] : {}; } }
     else if (c === 'valor') v = v === '' ? '' : Number(v);
     else v = v === '' || v == null ? '' : String(v);
@@ -99,11 +103,12 @@ function filaDe(id) {
 function leadDeLanding(b) {
   if (b.web) return { ok: true }; // campo trampa para bots
   var campos = ['nombre', 'telefono', 'edad_nino', 'segmento', 'zona', 'barrio', 'horario_necesario', 'inicio', 'consulta', 'motivo',
-    'cta', 'utm_source', 'utm_campaign', 'utm_adset', 'utm_ad', 'fbp', 'fbc'];
+    'cta', 'utm_source', 'utm_campaign', 'utm_adset', 'utm_ad', 'fbp', 'fbc', 'fecha_nacimiento', 'edad_exacta'];
   var l = {};
   campos.forEach(function (c) { l[c] = texto(b[c], c === 'consulta' ? 1000 : 200); });
   if (!l.nombre || l.telefono.replace(/\D/g, '').length < 8) return { error: 'faltan nombre o teléfono', codigo: 400 };
   if (MOTIVOS.indexOf(l.motivo) < 0) l.motivo = 'calificado';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(l.fecha_nacimiento)) l.fecha_nacimiento = '';
   var ahora = new Date().toISOString();
   l.id = Utilities.getUuid();
   l.event_id = /^[\w-]{8,64}$/.test(String(b.event_id || '')) ? b.event_id : Utilities.getUuid();
@@ -163,6 +168,7 @@ function agregarManual(b) {
   var l = {
     id: Utilities.getUuid(), event_id: Utilities.getUuid(), creado: ahora,
     nombre: texto(b.nombre), telefono: texto(b.telefono, 40), edad_nino: texto(b.edad_nino), zona: texto(b.zona), barrio: texto(b.barrio),
+    fecha_nacimiento: /^\d{4}-\d{2}-\d{2}$/.test(b.fecha_nacimiento || '') ? b.fecha_nacimiento : '',
     horario_necesario: texto(b.horario_necesario), inicio: texto(b.inicio), consulta: texto(b.consulta, 1000),
     origen_manual: texto(b.origen_manual, 60), motivo: 'calificado', cta: 'manual', fuente: 'manual', status: 'nuevo',
     historial: [{ status: 'nuevo', fecha: ahora }], eventos: {}

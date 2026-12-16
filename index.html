@@ -184,7 +184,7 @@ dialog .sub{font-size:.8rem;color:var(--suave);margin-bottom:1rem}
     <label>Nombre<input name="nombre" required></label>
     <label>WhatsApp<input name="telefono" type="tel"></label>
     <label>¿Cómo llegó?<select name="origen_manual"><option>Mensaje de Instagram</option><option>Recomendación</option><option>Llamada</option><option>Pasó por el jardín</option><option>Otro</option></select></label>
-    <label>Edad del niño o niña<select name="edad_nino"><option value="">—</option><option>por nacer</option><option>45 días a 7 meses</option><option>8 meses a 1 año</option><option>1 a 2 años</option><option>2 a 3 años</option><option>3 a 4 años</option></select></label>
+    <label>Fecha de nacimiento del niño o niña<input name="fecha_nacimiento" type="date"></label>
     <label>Horas por día<select name="horario_necesario"><option value="">—</option><option>3 a 5 horas</option><option>6 a 8 horas</option><option>9 a 10½ horas</option></select></label>
     <label>Notas<textarea name="consulta" rows="2"></textarea></label>
     <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-verde" value="ok">Guardar</button></div>
@@ -252,6 +252,24 @@ function telWA(t) {
 }
 function deAnuncio(l) { return l.fuente === 'landing' && Boolean(l.utm_source || l.fbc); }
 function origen(l) { return l.fuente === 'manual' ? 'manual' : (deAnuncio(l) ? 'anuncio' : 'organico'); }
+/* Edad al día de hoy a partir de la fecha de nacimiento (así no queda vieja). */
+function edadDe(v) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if (!m) return null;
+  var n = new Date(+m[1], +m[2] - 1, +m[3]), h = new Date(); h = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  var dias = Math.round((h - n) / 864e5), fecha = m[3] + '/' + m[2] + '/' + m[1];
+  if (dias < 0) return { rango: 'por nacer', exacta: 'por nacer', fecha: fecha, dias: dias };
+  var meses = (h.getFullYear() - n.getFullYear()) * 12 + (h.getMonth() - n.getMonth()) - (h.getDate() < n.getDate() ? 1 : 0);
+  var a = Math.floor(meses / 12), r = meses % 12;
+  var exacta = meses < 1 ? dias + (dias === 1 ? ' día' : ' días') : a < 1 ? meses + (meses === 1 ? ' mes' : ' meses')
+    : a + (a === 1 ? ' año' : ' años') + (r ? ' y ' + r + (r === 1 ? ' mes' : ' meses') : '');
+  var rango = dias < 45 ? 'por nacer' : meses < 8 ? '45 días a 7 meses' : meses < 12 ? '8 meses a 1 año' : meses < 24 ? '1 a 2 años' : meses < 36 ? '2 a 3 años' : meses < 48 ? '3 a 4 años' : '4 años o más';
+  return { rango: rango, exacta: exacta, fecha: fecha, dias: dias };
+}
+function edadTexto(l) {
+  var e = edadDe(l.fecha_nacimiento);
+  if (!e) return l.edad_nino || '';
+  return e.dias < 0 ? 'Nace el ' + e.fecha : 'Nac. ' + e.fecha + ' (' + e.exacta + ')';
+}
 function toast(t) { var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3200); }
 
 /* Todo pasa por la aplicación web de Apps Script de la planilla (POST text/plain: sin preflight de CORS). */
@@ -372,7 +390,7 @@ function pintar() {
   var det = $('#filtrados');
   det.querySelector('summary').textContent = 'Filtrados por el formulario en el período: ' + filtrados.length + ' (no llegaron al WhatsApp)';
   det.querySelector('tbody').innerHTML = filtrados.map(function (l) {
-    return '<tr><td>' + esc(new Date(l.creado).toLocaleDateString('es-AR')) + '</td><td>' + esc(l.nombre) + '</td><td>' + esc(l.telefono) + '</td><td>' + esc(l.edad_nino) +
+    return '<tr><td>' + esc(new Date(l.creado).toLocaleDateString('es-AR')) + '</td><td>' + esc(l.nombre) + '</td><td>' + esc(l.telefono) + '</td><td>' + esc(edadTexto(l)) +
       '</td><td>' + esc(l.zona) + '</td><td>' + esc(l.horario_necesario) + '</td><td>' + esc(l.inicio) + '</td><td>' + esc(l.motivo) + '</td></tr>';
   }).join('') || '<tr><td colspan="8" class="vacio">Ninguno.</td></tr>';
 }
@@ -385,7 +403,7 @@ function tarjeta(l) {
     var mal = String(l.eventos[ev]).indexOf('error') === 0;
     estadoEv = '<p class="ev' + (mal ? ' mal' : '') + '">' + (mal ? '⚠ ' + esc(ev) + ' no llegó a Meta' : '✓ ' + esc(ev) + ' enviado a Meta') + '</p>';
   }
-  var detalle = [l.edad_nino, l.barrio || l.zona].filter(Boolean).join(' · ');
+  var detalle = [edadTexto(l), l.barrio || l.zona].filter(Boolean).join(' · ');
   var detalle2 = [l.horario_necesario, l.inicio].filter(Boolean).join(' · ');
   return '<div class="card"><p class="n"><span>' + esc(l.nombre) + '</span><span class="tag ' + o + '">' + esc(etiquetas[o]) + '</span></p>' +
     (detalle ? '<p class="d">' + esc(detalle) + '</p>' : '') + (detalle2 ? '<p class="d">' + esc(detalle2) + '</p>' : '') +
@@ -426,7 +444,8 @@ $('#b-agregar').addEventListener('click', function () { var d = $('#d-agregar');
 $('#d-agregar').addEventListener('close', function () {
   var d = $('#d-agregar'); if (d.returnValue !== 'ok') return;
   var f = d.querySelector('form'), b = {};
-  ['nombre', 'telefono', 'origen_manual', 'edad_nino', 'horario_necesario', 'consulta'].forEach(function (n) { b[n] = f.elements[n].value; });
+  ['nombre', 'telefono', 'origen_manual', 'fecha_nacimiento', 'horario_necesario', 'consulta'].forEach(function (n) { b[n] = f.elements[n].value; });
+  var ed = edadDe(b.fecha_nacimiento); b.edad_nino = ed ? ed.rango : '';
   api('manual', b).then(function (j) { datos.leads.unshift(j.lead); pintar(); toast('Familia agregada'); }).catch(function (e) { toast(e.message); });
 });
 
