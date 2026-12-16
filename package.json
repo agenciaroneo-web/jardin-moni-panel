@@ -1,6 +1,0 @@
-{
-  "name": "jardin-moni-panel",
-  "private": true,
-  "type": "module",
-  "engines": { "node": ">=18" }
-}

@@ -214,6 +214,10 @@ dialog .sub{font-size:.8rem;color:var(--suave);margin-bottom:1rem}
 </dialog>
 
 <script>
+/* =====================================================================
+   URL de la aplicación web de Apps Script de la planilla (Implementar → Aplicación web).
+   No es secreta: sin la clave no devuelve nada. */
+var API_URL = ''; /* [FALTA: se completa al implementar la planilla] */
 /* ===================================================================== */
 var COLUMNAS = [
   { s: 'nuevo', t: 'Nuevo' },
@@ -250,16 +254,18 @@ function deAnuncio(l) { return l.fuente === 'landing' && Boolean(l.utm_source ||
 function origen(l) { return l.fuente === 'manual' ? 'manual' : (deAnuncio(l) ? 'anuncio' : 'organico'); }
 function toast(t) { var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3200); }
 
-function api(ruta, opciones) {
-  opciones = opciones || {};
-  opciones.headers = Object.assign({ 'x-panel-key': clave, 'Content-Type': 'application/json' }, opciones.headers || {});
-  return fetch(ruta, opciones).then(function (r) {
-    return r.json().catch(function () { return {}; }).then(function (j) {
-      if (r.status === 401) { salir(); throw new Error('Clave incorrecta'); }
-      if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+/* Todo pasa por la aplicación web de Apps Script de la planilla (POST text/plain: sin preflight de CORS). */
+function api(accion, datos) {
+  if (!API_URL) return Promise.reject(new Error('Falta conectar la planilla (API_URL)'));
+  var cuerpo = Object.assign({ accion: accion, clave: clave }, datos || {});
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { throw new Error('No se pudo conectar con la planilla'); })
+    .then(function (j) {
+      if (j.codigo === 401) { salir(); throw new Error('Clave incorrecta'); }
+      if (j.error) throw new Error(j.error);
       return j;
     });
-  });
 }
 
 /* ---------- login ---------- */
@@ -275,7 +281,7 @@ $('#b-actualizar').addEventListener('click', function () { cargar().catch(functi
 $('#periodo').addEventListener('change', function () { cargar().catch(function (e) { toast(e.message); }); });
 
 function cargar() {
-  return api('/api/leads?dias=' + $('#periodo').value).then(function (j) {
+  return api('leads', { dias: $('#periodo').value }).then(function (j) {
     datos = j; $('#login').hidden = true; $('#app').hidden = false; pintar();
   });
 }
@@ -408,7 +414,7 @@ function mover(id, status, sel) {
   enviarEstado(id, status);
 }
 function enviarEstado(id, status, valor) {
-  api('/api/estado', { method: 'POST', body: JSON.stringify({ id: id, status: status, valor: valor }) }).then(function (j) {
+  api('estado', { id: id, status: status, valor: valor }).then(function (j) {
     var i = datos.leads.findIndex(function (x) { return x.id === id; });
     datos.leads[i] = j.lead; pintar();
     toast(j.capi === 'enviado' ? 'Movido y avisado a Meta ✓' : (j.capi === 'omitido' ? 'Movido' : 'Movido, pero Meta dio error: ' + j.capi));
@@ -421,7 +427,7 @@ $('#d-agregar').addEventListener('close', function () {
   var d = $('#d-agregar'); if (d.returnValue !== 'ok') return;
   var f = d.querySelector('form'), b = {};
   ['nombre', 'telefono', 'origen_manual', 'edad_nino', 'horario_necesario', 'consulta'].forEach(function (n) { b[n] = f.elements[n].value; });
-  api('/api/leads', { method: 'POST', body: JSON.stringify(b) }).then(function (j) { datos.leads.unshift(j.lead); pintar(); toast('Familia agregada'); }).catch(function (e) { toast(e.message); });
+  api('manual', b).then(function (j) { datos.leads.unshift(j.lead); pintar(); toast('Familia agregada'); }).catch(function (e) { toast(e.message); });
 });
 
 /* ---------- gasto ---------- */
@@ -433,7 +439,7 @@ function abrirGasto() {
 $('#d-gasto').addEventListener('close', function () {
   var d = $('#d-gasto'); if (d.returnValue !== 'ok') return;
   var f = d.querySelector('form');
-  api('/api/config', { method: 'POST', body: JSON.stringify({ gasto: f.gasto.value, gasto_desde: f.gasto_desde.value, gasto_hasta: f.gasto_hasta.value }) })
+  api('config', { gasto: f.gasto.value, gasto_desde: f.gasto_desde.value, gasto_hasta: f.gasto_hasta.value })
     .then(function (j) { datos.config = j.config; pintar(); toast('Gasto guardado'); }).catch(function (e) { toast(e.message); });
 });
 
