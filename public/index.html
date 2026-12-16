@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · El Jardín de Moni</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crema:#FFF9EA;--crema-2:#FDF1D6;--amarillo:#FDC602;--amarillo-suave:#FFF0B8;--rojo:#DA1E03;--naranja:#E87A3B;
+  --marron:#3D2B1F;--suave:#6B5444;--tenue:#9A8270;--verde:#5BBF6A;--verde-cta:#2E8B45;--dorado:#C89B5A;
+  --linea:rgba(61,43,31,.12);--blanco:#fff;--radio:16px;
+  --fuente:"Poppins","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--marron);font-family:var(--fuente);font-size:.92rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:999px;padding:.55rem 1rem;font-weight:600;font-size:.85rem;cursor:pointer;background:var(--blanco);box-shadow:inset 0 0 0 1.5px var(--linea);text-decoration:none;color:var(--marron)}
+.btn:hover{box-shadow:inset 0 0 0 1.5px var(--tenue)}
+.btn-verde{background:var(--verde-cta);color:#fff;box-shadow:none}
+.btn-verde:hover{background:#25763A;box-shadow:none}
+.btn-chico{padding:.3rem .7rem;font-size:.76rem}
+input,select,textarea{width:100%;padding:.6rem .75rem;border-radius:10px;border:1px solid var(--linea);background:#fff}
+label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.8rem}
+label > input,label > select,label > textarea{margin-top:.3rem;font-weight:400}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:1.5rem}
+.login form{background:#fff;border-radius:22px;padding:2rem;width:min(100%,22rem);text-align:center;border:1px solid var(--linea)}
+.login img{width:5rem;margin:0 auto 1rem;display:block}
+.login h1{font-size:1.2rem;margin-bottom:1.2rem}
+.login .btn{width:100%;justify-content:center;margin-top:.4rem}
+.error{color:#b3401a;font-size:.8rem;min-height:1.2em;margin-top:.5rem}
+
+/* barra */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--crema) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea);padding:.6rem clamp(.8rem,3vw,2rem);display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+@media (max-width:799px){.top{position:static}}
+.top .marca{display:flex;align-items:center;gap:.55rem;font-weight:700;margin-right:auto}
+.top .marca img{width:2.3rem}
+.top select{width:auto;padding:.45rem .7rem;border-radius:999px;font-size:.82rem}
+.aviso{font-size:.72rem;font-weight:600;padding:.3rem .65rem;border-radius:999px}
+.aviso.ok{background:#E3F4E5;color:#1f6b33}
+.aviso.no{background:#fff1c2;color:#7a5200}
+
+main{padding:1.2rem clamp(.8rem,3vw,2rem) 3rem;max-width:1500px;margin:0 auto}
+.seccion{margin-top:1.6rem}
+.seccion > h2{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--naranja);margin-bottom:.7rem;font-weight:600}
+
+/* embudo */
+.embudo{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem}
+.paso{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:.85rem 1rem;position:relative}
+.paso b{display:block;font-size:1.6rem;line-height:1.1}
+.paso span{font-size:.75rem;color:var(--suave)}
+.paso em{position:absolute;right:.8rem;top:.7rem;font-style:normal;font-size:.7rem;font-weight:600;color:var(--verde-cta);background:#E3F4E5;padding:.1rem .45rem;border-radius:999px}
+.paso.fuerte{background:var(--verde-cta);color:#fff;border-color:transparent}
+.paso.fuerte span{color:rgba(255,255,255,.85)}
+.paso.fuerte em{background:rgba(255,255,255,.2);color:#fff}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.5rem}
+.kpi{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:.85rem 1rem}
+.kpi b{display:block;font-size:1.35rem;line-height:1.15}
+.kpi span{font-size:.75rem;color:var(--suave)}
+.kpi small{display:block;font-size:.7rem;color:var(--tenue);margin-top:.15rem}
+.kpi.amarillo{background:var(--amarillo-suave)}
+.kpi button{margin-top:.4rem}
+
+/* desgloses */
+.desgloses{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.5rem}
+.caja{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:.9rem 1rem}
+.caja h3{font-size:.85rem;margin-bottom:.6rem}
+.barra{display:grid;grid-template-columns:1fr auto;gap:.1rem .6rem;font-size:.78rem;margin-bottom:.45rem}
+.barra i{grid-column:1/-1;height:6px;border-radius:9px;background:var(--crema-2);overflow:hidden}
+.barra i::after{content:"";display:block;height:100%;width:var(--p);background:var(--amarillo);border-radius:9px}
+.vacio{font-size:.78rem;color:var(--tenue)}
+
+/* tablero */
+.tablero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(15.5rem,1fr);gap:.6rem;overflow-x:auto;padding-bottom:.6rem}
+.col{background:var(--crema-2);border-radius:var(--radio);padding:.6rem;min-height:8rem}
+.col h3{font-size:.8rem;display:flex;justify-content:space-between;align-items:center;padding:.2rem .3rem .6rem}
+.col h3 span{background:#fff;border-radius:999px;padding:0 .5rem;font-size:.72rem}
+.col[data-s="inscripto"]{background:#E3F4E5}
+.col[data-s="descartado"]{background:#EFE9E4}
+.card{background:#fff;border-radius:12px;padding:.7rem .75rem;margin-bottom:.5rem;border:1px solid var(--linea);font-size:.8rem}
+.card .n{font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:flex-start;gap:.4rem}
+.card .n .tag{flex:none;max-width:8.5rem;overflow:hidden;text-overflow:ellipsis;margin-top:.15rem}
+.card .d{color:var(--suave);margin-top:.15rem}
+.card .c{margin-top:.35rem;font-style:italic;color:var(--suave)}
+.card .pie{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.55rem}
+.card select{width:auto;flex:1;padding:.3rem .5rem;font-size:.75rem;border-radius:999px}
+.tag{font-size:.64rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.12rem .45rem;border-radius:999px;white-space:nowrap}
+.tag.anuncio{background:#FBE2D3;color:#9a4210}
+.tag.organico{background:var(--amarillo-suave);color:#7a5200}
+.tag.manual{background:#EAE4F6;color:#4d3a80}
+.card .ev{font-size:.66rem;color:var(--verde-cta);margin-top:.35rem}
+.card .ev.mal{color:#b3401a}
+.fecha{font-size:.7rem;color:var(--tenue);font-weight:500}
+
+/* filtrados */
+details.filtrados{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:.8rem 1rem}
+details.filtrados summary{cursor:pointer;font-weight:600;font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin-top:.7rem;font-size:.78rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-size:.7rem;color:var(--suave);font-weight:600}
+.tabla-wrap{overflow-x:auto}
+
+/* diálogos */
+dialog{border:0;border-radius:20px;padding:0;width:min(100% - 1.5rem,26rem);background:var(--crema);color:var(--marron);box-shadow:0 20px 60px rgba(61,43,31,.35)}
+dialog::backdrop{background:rgba(61,43,31,.5)}
+dialog form{padding:1.4rem}
+dialog h2{font-size:1.1rem;margin-bottom:.3rem}
+dialog .sub{font-size:.8rem;color:var(--suave);margin-bottom:1rem}
+.acciones{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.4rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--marron);color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.82rem;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section class="login" id="login">
+  <form id="f-login">
+    <img src="logo.svg" alt="">
+    <h1>Panel de familias</h1>
+    <label>Clave<input type="password" name="clave" autocomplete="current-password" required></label>
+    <button class="btn btn-verde" type="submit">Entrar</button>
+    <p class="error" id="login-error"></p>
+  </form>
+</section>
+
+<!-- ============ PANEL ============ -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="marca"><img src="logo.svg" alt=""><span>Panel de familias</span></div>
+    <span class="aviso" id="aviso-meta"></span>
+    <select id="periodo" aria-label="Período">
+      <option value="7">Últimos 7 días</option>
+      <option value="30" selected>Últimos 30 días</option>
+      <option value="90">Últimos 90 días</option>
+      <option value="365">Último año</option>
+    </select>
+    <button class="btn" id="b-actualizar" type="button">Actualizar</button>
+    <button class="btn btn-verde" id="b-agregar" type="button">+ Agregar familia</button>
+    <button class="btn" id="b-salir" type="button">Salir</button>
+  </header>
+
+  <main>
+    <section class="seccion">
+      <h2>Embudo de la landing</h2>
+      <div class="embudo" id="embudo"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>Resultados</h2>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>De dónde vienen</h2>
+      <div class="desgloses" id="desgloses"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>Tablero</h2>
+      <div class="tablero" id="tablero"></div>
+    </section>
+
+    <section class="seccion">
+      <details class="filtrados" id="filtrados"><summary></summary><div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Teléfono</th><th>Edad</th><th>Zona</th><th>Horario</th><th>Inicio</th><th>Motivo</th></tr></thead><tbody></tbody></table></div></details>
+    </section>
+  </main>
+</div>
+
+<!-- agregar a mano -->
+<dialog id="d-agregar">
+  <form method="dialog" id="f-agregar">
+    <h2>Agregar familia</h2>
+    <p class="sub">Para las que llegan por fuera de la landing (DM, referido, llamada). No cuentan en el costo por lead.</p>
+    <label>Nombre<input name="nombre" required></label>
+    <label>WhatsApp<input name="telefono" type="tel"></label>
+    <label>¿Cómo llegó?<select name="origen_manual"><option>Mensaje de Instagram</option><option>Recomendación</option><option>Llamada</option><option>Pasó por el jardín</option><option>Otro</option></select></label>
+    <label>Edad del niño o niña<select name="edad_nino"><option value="">—</option><option>por nacer</option><option>45 días a 7 meses</option><option>8 meses a 1 año</option><option>1 a 2 años</option><option>2 a 3 años</option><option>3 a 4 años</option></select></label>
+    <label>Horas por día<select name="horario_necesario"><option value="">—</option><option>3 a 5 horas</option><option>6 a 8 horas</option><option>9 a 10½ horas</option></select></label>
+    <label>Notas<textarea name="consulta" rows="2"></textarea></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-verde" value="ok">Guardar</button></div>
+  </form>
+</dialog>
+
+<!-- inscripto: pide la cuota -->
+<dialog id="d-inscripto">
+  <form method="dialog" id="f-inscripto">
+    <h2>¡Inscripción! 🎉</h2>
+    <p class="sub">Meta necesita un valor para optimizar hacia inscripciones. Cargá la cuota mensual que va a pagar esta familia.</p>
+    <label>Cuota mensual (ARS)<input name="valor" inputmode="numeric" required placeholder="Ej.: 350000"></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-verde" value="ok">Confirmar</button></div>
+  </form>
+</dialog>
+
+<!-- gasto -->
+<dialog id="d-gasto">
+  <form method="dialog" id="f-gasto">
+    <h2>Gasto en anuncios</h2>
+    <p class="sub">Lo que se gastó en Meta en ese período (lo ves en el Administrador de anuncios). Se usa para el costo por lead.</p>
+    <label>Gasto (ARS)<input name="gasto" inputmode="numeric" required></label>
+    <label>Desde<input name="gasto_desde" type="date" required></label>
+    <label>Hasta (vacío = hoy)<input name="gasto_hasta" type="date"></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-verde" value="ok">Guardar</button></div>
+  </form>
+</dialog>
+
+<script>
+/* ===================================================================== */
+var COLUMNAS = [
+  { s: 'nuevo', t: 'Nuevo' },
+  { s: 'contactado', t: 'Contactado' },
+  { s: 'info_enviada', t: 'Info enviada' },
+  { s: 'visita', t: 'Visita agendada' },
+  { s: 'inscripto', t: 'Inscripto' },
+  { s: 'descartado', t: 'Descartado' }
+];
+var EVENTO = { contactado: 'Contactado', info_enviada: 'PresupuestoEnviado', visita: 'Schedule', inscripto: 'Purchase', nuevo: 'Lead' };
+var clave = sessionStorage.getItem('jm_clave') || '';
+var datos = null;
+
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function num(n) { return Number(n || 0).toLocaleString('es-AR'); }
+function plata(n) { return '$ ' + Math.round(n || 0).toLocaleString('es-AR'); }
+function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
+function diaAR(ms) { return new Date((ms || Date.now()) - 3 * 3600e3).toISOString().slice(0, 10); }
+function hace(iso) {
+  var m = (Date.now() - Date.parse(iso)) / 60000;
+  if (m < 60) return 'hace ' + Math.max(1, Math.round(m)) + ' min';
+  if (m < 1440) return 'hace ' + Math.round(m / 60) + ' h';
+  var d = Math.round(m / 1440); return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+}
+function telWA(t) {
+  var d = String(t || '').replace(/\D/g, ''); if (!d) return '';
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.indexOf('54') === 0) return d.indexOf('549') === 0 ? d : '549' + d.slice(2);
+  if (d[0] === '0') d = d.slice(1);
+  return '549' + d;
+}
+function deAnuncio(l) { return l.fuente === 'landing' && Boolean(l.utm_source || l.fbc); }
+function origen(l) { return l.fuente === 'manual' ? 'manual' : (deAnuncio(l) ? 'anuncio' : 'organico'); }
+function toast(t) { var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3200); }
+
+function api(ruta, opciones) {
+  opciones = opciones || {};
+  opciones.headers = Object.assign({ 'x-panel-key': clave, 'Content-Type': 'application/json' }, opciones.headers || {});
+  return fetch(ruta, opciones).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (r.status === 401) { salir(); throw new Error('Clave incorrecta'); }
+      if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+      return j;
+    });
+  });
+}
+
+/* ---------- login ---------- */
+$('#f-login').addEventListener('submit', function (e) {
+  e.preventDefault();
+  clave = e.target.clave.value;
+  $('#login-error').textContent = '';
+  cargar().then(function () { sessionStorage.setItem('jm_clave', clave); }).catch(function (err) { $('#login-error').textContent = err.message; });
+});
+function salir() { clave = ''; sessionStorage.removeItem('jm_clave'); $('#app').hidden = true; $('#login').hidden = false; }
+$('#b-salir').addEventListener('click', salir);
+$('#b-actualizar').addEventListener('click', function () { cargar().catch(function (e) { toast(e.message); }); });
+$('#periodo').addEventListener('change', function () { cargar().catch(function (e) { toast(e.message); }); });
+
+function cargar() {
+  return api('/api/leads?dias=' + $('#periodo').value).then(function (j) {
+    datos = j; $('#login').hidden = true; $('#app').hidden = false; pintar();
+  });
+}
+
+/* ---------- pintar ---------- */
+function pintar() {
+  var dias = Number($('#periodo').value), desde = diaAR(Date.now() - (dias - 1) * 86400e3);
+  var todos = datos.leads;
+  var enPeriodo = todos.filter(function (l) { return diaAR(Date.parse(l.creado)) >= desde; });
+  var validos = enPeriodo.filter(function (l) { return l.status !== 'filtrado'; });
+  var filtrados = enPeriodo.filter(function (l) { return l.status === 'filtrado'; });
+
+  var aviso = $('#aviso-meta');
+  aviso.className = 'aviso ' + (datos.meta ? 'ok' : 'no');
+  aviso.textContent = datos.meta ? 'Meta conectado' : 'Meta sin token: los eventos no se envían';
+
+  /* embudo */
+  var e = { visita: 0, cal_visto: 0, cal_iniciado: 0, cal_completo: 0, whatsapp: 0 };
+  datos.embudo.forEach(function (d) { for (var k in e) e[k] += d[k] || 0; });
+  var calificados = enPeriodo.filter(function (l) { return l.fuente === 'landing' && l.motivo === 'calificado'; }).length;
+  var pasos = [
+    ['Visitas a la landing', e.visita, null],
+    ['Abrieron el formulario', e.cal_visto, e.visita],
+    ['Empezaron a completarlo', e.cal_iniciado, e.cal_visto],
+    ['Lo completaron', e.cal_completo, e.cal_iniciado],
+    ['Calificados', calificados, e.cal_completo],
+    ['Fueron a WhatsApp', e.whatsapp, calificados]
+  ];
+  $('#embudo').innerHTML = pasos.map(function (p, i) {
+    return '<div class="paso' + (i === 5 ? ' fuerte' : '') + '">' + (p[2] != null ? '<em>' + pct(p[1], p[2]) + '</em>' : '') +
+      '<b>' + num(p[1]) + '</b><span>' + p[0] + '</span></div>';
+  }).join('');
+
+  /* kpis */
+  var anuncio = validos.filter(deAnuncio);
+  var inscriptos = validos.filter(function (l) { return l.status === 'inscripto'; });
+  var visitas = validos.filter(function (l) { return ['visita', 'inscripto'].indexOf(l.status) > -1 || (l.historial || []).some(function (h) { return h.status === 'visita'; }); });
+  var c = datos.config || {};
+  var cplTxt = '—', cplSub = 'Cargá el gasto para calcularlo';
+  if (c.gasto > 0 && c.gasto_desde) {
+    var hasta = c.gasto_hasta || diaAR();
+    var n = todos.filter(function (l) { var d = diaAR(Date.parse(l.creado)); return l.status !== 'filtrado' && deAnuncio(l) && d >= c.gasto_desde && d <= hasta; }).length;
+    cplTxt = n ? plata(c.gasto / n) : '—';
+    cplSub = plata(c.gasto) + ' ÷ ' + n + ' leads de anuncio (' + c.gasto_desde.split('-').reverse().join('/') + ' a ' + hasta.split('-').reverse().join('/') + ')';
+  }
+  var ingresos = inscriptos.reduce(function (s, l) { return s + (Number(l.valor) || 0); }, 0);
+  $('#kpis').innerHTML = [
+    ['Leads', num(validos.length), num(anuncio.length) + ' de anuncios · ' + num(validos.length - anuncio.length) + ' orgánicos o a mano'],
+    ['Visitas agendadas', num(visitas.length), pct(visitas.length, validos.length) + ' de los leads'],
+    ['Inscriptos', num(inscriptos.length), 'Conversión: ' + pct(inscriptos.length, validos.length)],
+    ['Cuotas mensuales sumadas', plata(ingresos), 'De las inscripciones del período'],
+    ['Costo por lead (anuncios)', cplTxt, cplSub, true]
+  ].map(function (k) {
+    return '<div class="kpi' + (k[3] ? ' amarillo' : '') + '"><b>' + k[1] + '</b><span>' + k[0] + '</span><small>' + esc(k[2]) + '</small>' +
+      (k[3] ? '<button class="btn btn-chico" type="button" id="b-gasto">Cargar gasto</button>' : '') + '</div>';
+  }).join('');
+  $('#b-gasto').addEventListener('click', abrirGasto);
+
+  /* desgloses */
+  function contar(lista, f) {
+    var m = {}; lista.forEach(function (l) { var k = f(l) || 'sin dato'; m[k] = (m[k] || 0) + 1; });
+    return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  function caja(titulo, filas) {
+    var max = filas.reduce(function (s, f) { return Math.max(s, f[1]); }, 0);
+    return '<div class="caja"><h3>' + titulo + '</h3>' + (filas.length ? filas.slice(0, 8).map(function (f) {
+      return '<div class="barra" style="--p:' + Math.round(f[1] / max * 100) + '%"><span>' + esc(f[0]) + '</span><b>' + f[1] + '</b><i></i></div>';
+    }).join('') : '<p class="vacio">Todavía no hay datos.</p>') + '</div>';
+  }
+  var NOMBRE_CTA = { nav: 'Menú (Consultar)', hero: 'Botón principal', preguntas: 'Después de las preguntas', dia: 'Un día en el jardín', familias: 'Después de los comentarios', final: 'Cierre', barra: 'Barra fija (celular)', flotante: 'Botón flotante (compu)', manual: 'Cargado a mano' };
+  $('#desgloses').innerHTML =
+    caja('Por edad', contar(validos, function (l) { return l.edad_nino; })) +
+    caja('Por zona', contar(validos, function (l) { return l.zona; })) +
+    caja('Por horas que necesitan', contar(validos, function (l) { return l.horario_necesario; })) +
+    caja('Por anuncio', contar(anuncio, function (l) { return l.utm_ad || l.utm_campaign || l.utm_source; })) +
+    caja('Por botón de la landing', contar(validos.filter(function (l) { return l.fuente === 'landing'; }), function (l) { return NOMBRE_CTA[l.cta] || l.cta; })) +
+    caja('Por cuándo empezarían', contar(validos, function (l) { return l.inicio; }));
+
+  /* tablero (todos los leads activos, sin límite de período) */
+  var activos = todos.filter(function (l) { return l.status !== 'filtrado'; });
+  $('#tablero').innerHTML = COLUMNAS.map(function (col) {
+    var items = activos.filter(function (l) { return l.status === col.s; });
+    return '<div class="col" data-s="' + col.s + '"><h3>' + col.t + '<span>' + items.length + '</span></h3>' + items.map(tarjeta).join('') + '</div>';
+  }).join('');
+  document.querySelectorAll('.card select').forEach(function (s) { s.addEventListener('change', function () { mover(s.dataset.id, s.value, s); }); });
+
+  /* filtrados */
+  var det = $('#filtrados');
+  det.querySelector('summary').textContent = 'Filtrados por el formulario en el período: ' + filtrados.length + ' (no llegaron al WhatsApp)';
+  det.querySelector('tbody').innerHTML = filtrados.map(function (l) {
+    return '<tr><td>' + esc(new Date(l.creado).toLocaleDateString('es-AR')) + '</td><td>' + esc(l.nombre) + '</td><td>' + esc(l.telefono) + '</td><td>' + esc(l.edad_nino) +
+      '</td><td>' + esc(l.zona) + '</td><td>' + esc(l.horario_necesario) + '</td><td>' + esc(l.inicio) + '</td><td>' + esc(l.motivo) + '</td></tr>';
+  }).join('') || '<tr><td colspan="8" class="vacio">Ninguno.</td></tr>';
+}
+
+function tarjeta(l) {
+  var o = origen(l), wa = telWA(l.telefono);
+  var etiquetas = { anuncio: 'Anuncio', organico: 'Orgánico', manual: l.origen_manual || 'A mano' };
+  var ev = EVENTO[l.status], estadoEv = '';
+  if (l.fuente !== 'manual' && ev && l.eventos && l.eventos[ev]) {
+    var mal = String(l.eventos[ev]).indexOf('error') === 0;
+    estadoEv = '<p class="ev' + (mal ? ' mal' : '') + '">' + (mal ? '⚠ ' + esc(ev) + ' no llegó a Meta' : '✓ ' + esc(ev) + ' enviado a Meta') + '</p>';
+  }
+  var detalle = [l.edad_nino, l.zona].filter(Boolean).join(' · ');
+  var detalle2 = [l.horario_necesario, l.inicio].filter(Boolean).join(' · ');
+  return '<div class="card"><p class="n"><span>' + esc(l.nombre) + '</span><span class="tag ' + o + '">' + esc(etiquetas[o]) + '</span></p>' +
+    (detalle ? '<p class="d">' + esc(detalle) + '</p>' : '') + (detalle2 ? '<p class="d">' + esc(detalle2) + '</p>' : '') +
+    (l.consulta ? '<p class="c">“' + esc(l.consulta) + '”</p>' : '') +
+    (l.status === 'inscripto' && l.valor ? '<p class="d"><b>Cuota: ' + plata(l.valor) + '</b></p>' : '') +
+    estadoEv +
+    '<div class="pie"><span class="fecha">' + esc(hace(l.creado)) + '</span>' +
+    (wa ? '<a class="btn btn-chico" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+    '<select data-id="' + esc(l.id) + '" aria-label="Mover a">' + COLUMNAS.map(function (c) {
+      return '<option value="' + c.s + '"' + (c.s === l.status ? ' selected' : '') + '>' + (c.s === l.status ? c.t : 'Mover a: ' + c.t) + '</option>';
+    }).join('') + '</select></div></div>';
+}
+
+/* ---------- mover de columna ---------- */
+function mover(id, status, sel) {
+  var l = datos.leads.find(function (x) { return x.id === id; });
+  if (status === 'inscripto') {
+    var d = $('#d-inscripto'); d.querySelector('form').reset(); d.showModal();
+    d.onclose = function () {
+      d.onclose = null;
+      if (d.returnValue !== 'ok') { sel.value = l.status; return; }
+      enviarEstado(id, status, d.querySelector('[name=valor]').value);
+    };
+    return;
+  }
+  enviarEstado(id, status);
+}
+function enviarEstado(id, status, valor) {
+  api('/api/estado', { method: 'POST', body: JSON.stringify({ id: id, status: status, valor: valor }) }).then(function (j) {
+    var i = datos.leads.findIndex(function (x) { return x.id === id; });
+    datos.leads[i] = j.lead; pintar();
+    toast(j.capi === 'enviado' ? 'Movido y avisado a Meta ✓' : (j.capi === 'omitido' ? 'Movido' : 'Movido, pero Meta dio error: ' + j.capi));
+  }).catch(function (e) { toast(e.message); pintar(); });
+}
+
+/* ---------- agregar a mano ---------- */
+$('#b-agregar').addEventListener('click', function () { var d = $('#d-agregar'); d.querySelector('form').reset(); d.showModal(); });
+$('#d-agregar').addEventListener('close', function () {
+  var d = $('#d-agregar'); if (d.returnValue !== 'ok') return;
+  var f = d.querySelector('form'), b = {};
+  ['nombre', 'telefono', 'origen_manual', 'edad_nino', 'horario_necesario', 'consulta'].forEach(function (n) { b[n] = f.elements[n].value; });
+  api('/api/leads', { method: 'POST', body: JSON.stringify(b) }).then(function (j) { datos.leads.unshift(j.lead); pintar(); toast('Familia agregada'); }).catch(function (e) { toast(e.message); });
+});
+
+/* ---------- gasto ---------- */
+function abrirGasto() {
+  var d = $('#d-gasto'), f = d.querySelector('form'), c = datos.config || {};
+  f.gasto.value = c.gasto || ''; f.gasto_desde.value = c.gasto_desde || diaAR(Date.now() - 29 * 86400e3); f.gasto_hasta.value = c.gasto_hasta || '';
+  d.showModal();
+}
+$('#d-gasto').addEventListener('close', function () {
+  var d = $('#d-gasto'); if (d.returnValue !== 'ok') return;
+  var f = d.querySelector('form');
+  api('/api/config', { method: 'POST', body: JSON.stringify({ gasto: f.gasto.value, gasto_desde: f.gasto_desde.value, gasto_hasta: f.gasto_hasta.value }) })
+    .then(function (j) { datos.config = j.config; pintar(); toast('Gasto guardado'); }).catch(function (e) { toast(e.message); });
+});
+
+/* entrar directo si la clave quedó en la sesión */
+if (clave) cargar().catch(function () { salir(); });
+</script>
+</body>
+</html>
