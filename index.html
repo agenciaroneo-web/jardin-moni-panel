@@ -97,6 +97,7 @@ main{padding:1.2rem clamp(.8rem,3vw,2rem) 3rem;max-width:1500px;margin:0 auto}
 .tag{font-size:.64rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.12rem .45rem;border-radius:999px;white-space:nowrap}
 .tag.anuncio{background:#FBE2D3;color:#9a4210}
 .tag.organico{background:var(--amarillo-suave);color:#7a5200}
+.tag.web{background:#DDEBF7;color:#1d4e79}
 .tag.manual{background:#EAE4F6;color:#4d3a80}
 .card .ev{font-size:.66rem;color:var(--verde-cta);margin-top:.35rem}
 .card .ev.mal{color:#b3401a}
@@ -153,6 +154,12 @@ dialog .sub{font-size:.8rem;color:var(--suave);margin-bottom:1rem}
     <section class="seccion">
       <h2>Embudo de la landing</h2>
       <div class="embudo" id="embudo"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>Página web</h2>
+      <div class="embudo" id="web-embudo"></div>
+      <div class="desgloses" id="web-desgloses" style="margin-top:.5rem"></div>
     </section>
 
     <section class="seccion">
@@ -251,7 +258,7 @@ function telWA(t) {
   return '549' + d;
 }
 function deAnuncio(l) { return l.fuente === 'landing' && Boolean(l.utm_source || l.fbc); }
-function origen(l) { return l.fuente === 'manual' ? 'manual' : (deAnuncio(l) ? 'anuncio' : 'organico'); }
+function origen(l) { return l.fuente === 'manual' ? 'manual' : l.fuente === 'web' ? 'web' : (deAnuncio(l) ? 'anuncio' : 'organico'); }
 /* Edad al día de hoy a partir de la fecha de nacimiento (así no queda vieja). */
 function edadDe(v) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if (!m) return null;
@@ -328,10 +335,13 @@ function pintar() {
     ['Calificados', calificados, e.cal_completo],
     ['Fueron a WhatsApp', e.whatsapp, calificados]
   ];
-  $('#embudo').innerHTML = pasos.map(function (p, i) {
-    return '<div class="paso' + (i === 5 ? ' fuerte' : '') + '">' + (p[2] != null ? '<em>' + pct(p[1], p[2]) + '</em>' : '') +
-      '<b>' + num(p[1]) + '</b><span>' + p[0] + '</span></div>';
-  }).join('');
+  function pintarEmbudo(donde, lista) {
+    $(donde).innerHTML = lista.map(function (p, i) {
+      return '<div class="paso' + (i === lista.length - 1 ? ' fuerte' : '') + '">' + (p[2] != null ? '<em>' + pct(p[1], p[2]) + '</em>' : '') +
+        '<b>' + num(p[1]) + '</b><span>' + p[0] + '</span></div>';
+    }).join('');
+  }
+  pintarEmbudo('#embudo', pasos);
 
   /* kpis */
   var anuncio = validos.filter(deAnuncio);
@@ -347,7 +357,7 @@ function pintar() {
   }
   var ingresos = inscriptos.reduce(function (s, l) { return s + (Number(l.valor) || 0); }, 0);
   $('#kpis').innerHTML = [
-    ['Leads', num(validos.length), num(anuncio.length) + ' de anuncios · ' + num(validos.length - anuncio.length) + ' orgánicos o a mano'],
+    ['Leads', num(validos.length), num(anuncio.length) + ' de anuncios · ' + num(validos.length - anuncio.length) + ' de la web, orgánicos o a mano'],
     ['Visitas agendadas', num(visitas.length), pct(visitas.length, validos.length) + ' de los leads'],
     ['Inscriptos', num(inscriptos.length), 'Conversión: ' + pct(inscriptos.length, validos.length)],
     ['Cuotas mensuales sumadas', plata(ingresos), 'De las inscripciones del período'],
@@ -363,10 +373,10 @@ function pintar() {
     var m = {}; lista.forEach(function (l) { var k = f(l) || 'sin dato'; m[k] = (m[k] || 0) + 1; });
     return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
   }
-  function caja(titulo, filas) {
+  function caja(titulo, filas, tope) {
     var max = filas.reduce(function (s, f) { return Math.max(s, f[1]); }, 0);
-    return '<div class="caja"><h3>' + titulo + '</h3>' + (filas.length ? filas.slice(0, 8).map(function (f) {
-      return '<div class="barra" style="--p:' + Math.round(f[1] / max * 100) + '%"><span>' + esc(f[0]) + '</span><b>' + f[1] + '</b><i></i></div>';
+    return '<div class="caja"><h3>' + titulo + '</h3>' + (filas.length ? filas.slice(0, tope || 8).map(function (f) {
+      return '<div class="barra" style="--p:' + Math.round(f[1] / (max || 1) * 100) + '%"><span>' + esc(f[0]) + '</span><b>' + f[1] + '</b><i></i></div>';
     }).join('') : '<p class="vacio">Todavía no hay datos.</p>') + '</div>';
   }
   var NOMBRE_CTA = { nav: 'Menú (Consultar)', hero: 'Botón principal', preguntas: 'Después de las preguntas', dia: 'Un día en el jardín', familias: 'Después de los comentarios', final: 'Cierre', barra: 'Barra fija (celular)', flotante: 'Botón flotante (compu)', manual: 'Cargado a mano' };
@@ -377,6 +387,45 @@ function pintar() {
     caja('Por anuncio', contar(anuncio, function (l) { return l.utm_ad || l.utm_campaign || l.utm_source; })) +
     caja('Por botón de la landing', contar(validos.filter(function (l) { return l.fuente === 'landing'; }), function (l) { return NOMBRE_CTA[l.cta] || l.cta; })) +
     caja('Por cuándo empezarían', contar(validos, function (l) { return l.inicio; }));
+
+  /* página web */
+  var web = datos.web || [];
+  function sumaWeb(tipo, detalle) { return web.reduce(function (s, r) { return s + (r.tipo === tipo && r.detalle === detalle ? r.n : 0); }, 0); }
+  function filasWeb(tipo, nombres) {
+    return Object.keys(nombres).map(function (k) { return [nombres[k], sumaWeb(tipo, k)]; }).filter(function (f) { return f[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  var visitasWeb = sumaWeb('visita', 'total');
+  pintarEmbudo('#web-embudo', [
+    ['Visitas a la página', visitasWeb, null],
+    ['Abrieron el formulario', sumaWeb('accion', 'cal_visto'), visitasWeb],
+    ['Lo completaron', sumaWeb('accion', 'cal_completo'), sumaWeb('accion', 'cal_visto')],
+    ['Fueron a WhatsApp', sumaWeb('accion', 'whatsapp'), sumaWeb('accion', 'cal_completo')]
+  ]);
+  /* visitas en el tiempo: por día (7 días), por semana (30 y 90) o por mes (un año) */
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function corta(d) { return d.slice(8) + '/' + d.slice(5, 7); }
+  var tramos = [];
+  if (dias > 90) {
+    var mes = desde.slice(0, 7), fin = diaAR().slice(0, 7);
+    while (mes <= fin) {
+      tramos.push([MESES[Number(mes.slice(5)) - 1] + ' ' + mes.slice(0, 4), mes + '-01', mes + '-31']);
+      var a = Number(mes.slice(0, 4)), n2 = Number(mes.slice(5)); mes = n2 === 12 ? (a + 1) + '-01' : a + '-' + ('0' + (n2 + 1)).slice(-2);
+    }
+  } else {
+    var paso = dias > 7 ? 7 : 1;
+    for (var atras = 0; atras < dias; atras += paso) {
+      var h1 = diaAR(Date.now() - atras * 86400e3), d1 = diaAR(Date.now() - Math.min(atras + paso - 1, dias - 1) * 86400e3);
+      tramos.unshift([paso === 1 ? corta(h1) : corta(d1) + ' al ' + corta(h1), d1, h1]);
+    }
+  }
+  var enElTiempo = tramos.map(function (t) {
+    return [t[0], web.reduce(function (s, r) { return s + (r.tipo === 'visita' && r.dia >= t[1] && r.dia <= t[2] ? r.n : 0); }, 0)];
+  });
+  $('#web-desgloses').innerHTML =
+    caja('Visitas por ' + (dias > 90 ? 'mes' : dias > 7 ? 'semana' : 'día'), visitasWeb ? enElTiempo : [], 14) +
+    caja('De dónde llegan', filasWeb('origen', { google: 'Google', otro_buscador: 'Otro buscador', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', jardin: 'Otra página del jardín', directo: 'Directo (escribieron la dirección o sin dato)', otro: 'Otro sitio' })) +
+    caja('Desde qué aparato', filasWeb('aparato', { celular: 'Celular', compu: 'Computadora' })) +
+    caja('Qué tocaron', filasWeb('accion', { cal_visto: 'Formulario de consulta', aranceles: 'Ver aranceles', mapa: 'Cómo llegar', telefono: 'Teléfono', mail: 'Correo', instagram: 'Instagram', youtube: 'YouTube', video_recorrido: 'Video del recorrido' }));
 
   /* tablero (todos los leads activos, sin límite de período) */
   var activos = todos.filter(function (l) { return l.status !== 'filtrado'; });
@@ -397,7 +446,7 @@ function pintar() {
 
 function tarjeta(l) {
   var o = origen(l), wa = telWA(l.telefono);
-  var etiquetas = { anuncio: 'Anuncio', organico: 'Orgánico', manual: l.origen_manual || 'A mano' };
+  var etiquetas = { web: 'Página web', anuncio: 'Anuncio', organico: 'Orgánico', manual: l.origen_manual || 'A mano' };
   var ev = EVENTO[l.status], estadoEv = '';
   if (l.fuente !== 'manual' && ev && l.eventos && l.eventos[ev]) {
     var mal = String(l.eventos[ev]).indexOf('error') === 0;

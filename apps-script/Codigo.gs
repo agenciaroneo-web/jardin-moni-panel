@@ -12,6 +12,7 @@
 var ZONA = 'America/Argentina/Buenos_Aires';
 var HOJA_FAMILIAS = 'Familias';
 var HOJA_EMBUDO = 'Embudo';
+var HOJA_WEB = 'Web'; // visitas y clics de www.eljardindemoni.com.ar (solo cantidades por día)
 var COLUMNAS = ['id', 'creado', 'nombre', 'telefono', 'edad_nino', 'segmento', 'zona', 'barrio', 'horario_necesario', 'inicio',
   'consulta', 'motivo', 'status', 'valor', 'fuente', 'origen_manual', 'cta', 'utm_source', 'utm_campaign', 'utm_adset', 'utm_ad',
   'fbp', 'fbc', 'event_id', 'url', 'ua', 'historial', 'eventos', 'actualizado',
@@ -19,6 +20,10 @@ var COLUMNAS = ['id', 'creado', 'nombre', 'telefono', 'edad_nino', 'segmento', '
 var PASOS_EMBUDO = ['visita', 'cal_visto', 'cal_iniciado', 'cal_completo', 'whatsapp'];
 var MOTIVOS = ['calificado', 'edad fuera de rango', 'otra zona', 'horario fuera de rango', 'solo averiguando'];
 var ESTADOS = ['nuevo', 'contactado', 'info_enviada', 'visita', 'inscripto', 'descartado'];
+/* Lo que cuenta la página web. Lista cerrada: lo que no está acá se ignora. */
+var WEB_ORIGENES = ['google', 'otro_buscador', 'instagram', 'facebook', 'whatsapp', 'jardin', 'directo', 'otro'];
+var WEB_APARATOS = ['celular', 'compu'];
+var WEB_ACCIONES = ['cal_visto', 'cal_iniciado', 'cal_completo', 'whatsapp', 'aranceles', 'mapa', 'telefono', 'mail', 'instagram', 'youtube', 'video_recorrido'];
 /* Evento que recibe Meta al mover una familia (una sola vez por etapa). */
 var EVENTO_DE = { contactado: 'Contactado', info_enviada: 'PresupuestoEnviado', visita: 'Schedule', inscripto: 'Purchase' };
 
@@ -32,6 +37,7 @@ function doPost(e) {
     switch (b.accion) {
       case 'lead': return salida(leadDeLanding(b));
       case 'evento': return salida(sumarEvento(b.e));
+      case 'web': return salida(sumarWeb(b));
       case 'leads': exigirClave(b); return salida(listar(b.dias));
       case 'manual': exigirClave(b); return salida(agregarManual(b));
       case 'estado': exigirClave(b); return salida(cambiarEstado(b));
@@ -113,7 +119,7 @@ function leadDeLanding(b) {
   l.id = Utilities.getUuid();
   l.event_id = /^[\w-]{8,64}$/.test(String(b.event_id || '')) ? b.event_id : Utilities.getUuid();
   l.creado = ahora;
-  l.fuente = 'landing';
+  l.fuente = b.sitio === 'web' ? 'web' : 'landing';
   l.status = l.motivo === 'calificado' ? 'nuevo' : 'filtrado';
   l.historial = [{ status: l.status, fecha: ahora }];
   l.url = texto(b.url, 500);
@@ -144,6 +150,37 @@ function sumarEvento(paso) {
   return { ok: true };
 }
 
+/* ---------------------------------------------------------------- página web */
+function hojaWeb() { return hoja(HOJA_WEB, ['dia', 'tipo', 'detalle', 'cantidad']); }
+function diaDe(v) { return v instanceof Date ? Utilities.formatDate(v, ZONA, 'yyyy-MM-dd') : String(v); }
+
+function sumarWeb(b) {
+  var sumar;
+  if (b.tipo === 'visita') {
+    sumar = [['visita', 'total'], ['origen', WEB_ORIGENES.indexOf(b.origen) < 0 ? 'otro' : b.origen],
+      ['aparato', WEB_APARATOS.indexOf(b.aparato) < 0 ? 'compu' : b.aparato]];
+  } else if (b.tipo === 'accion' && WEB_ACCIONES.indexOf(b.que) > -1) sumar = [['accion', b.que]];
+  else return { error: 'evento desconocido', codigo: 400 };
+
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var h = hojaWeb(), dia = hoy(), ult = h.getLastRow();
+    var desde = Math.max(2, ult - 59); // un día usa como mucho 22 filas: alcanza con mirar el final
+    var filas = ult > 1 ? h.getRange(desde, 1, ult - desde + 1, 4).getValues() : [];
+    sumar.forEach(function (s) {
+      for (var i = 0; i < filas.length; i++) {
+        if (diaDe(filas[i][0]) === dia && filas[i][1] === s[0] && filas[i][2] === s[1]) {
+          filas[i][3] = (Number(filas[i][3]) || 0) + 1;
+          h.getRange(desde + i, 4).setValue(filas[i][3]);
+          return;
+        }
+      }
+      h.appendRow(["'" + dia, s[0], s[1], 1]);
+    });
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
 /* ---------------------------------------------------------------- panel */
 function listar(dias) {
   dias = Math.min(Math.max(parseInt(dias, 10) || 30, 1), 365);
@@ -159,8 +196,13 @@ function listar(dias) {
     var o = { dia: d }; PASOS_EMBUDO.forEach(function (p, i) { o[p] = Number(f[i + 1]) || 0; }); return o;
   }).filter(function (o) { return o.dia >= desde; }) : [];
 
+  var hw = hojaWeb(), w = hw.getLastRow();
+  var web = w > 1 ? hw.getRange(2, 1, w - 1, 4).getValues().map(function (f) {
+    return { dia: diaDe(f[0]), tipo: String(f[1]), detalle: String(f[2]), n: Number(f[3]) || 0 };
+  }).filter(function (o) { return o.dia >= desde; }) : [];
+
   var config = {}; try { config = JSON.parse(prop('CONFIG') || '{}'); } catch (e) {}
-  return { leads: leads, embudo: embudo, config: config, meta: Boolean(prop('META_TOKEN') && prop('META_PIXEL_ID')) };
+  return { leads: leads, embudo: embudo, web: web, config: config, meta: Boolean(prop('META_TOKEN') && prop('META_PIXEL_ID')) };
 }
 
 function agregarManual(b) {
